@@ -1,61 +1,56 @@
+# main.py
+
 import datetime
-import grade
 import threading
 import time
-
-
-class Custom(Exception):
-    pass
+import grade
 
 
 class Student:
-    def __init__(self, rollno, name):
-        self.rollno = rollno
+    def __init__(self, roll_no, name):
+        self.roll_no = roll_no
         self.name = name
-        self.date = datetime.date.today()
+        self.__marks = 0
+        self.admission_date = datetime.date.today()
 
-    def display(self):
-        print("Name is", self.name)
-        print("Number is", self.rollno)
-        print("Date of admission is", self.date)
+    def set_marks(self, marks):
+        try:
+            if marks < 0 or marks > 100:
+                raise ValueError("Marks must be between 0 and 100!")
+            self.__marks = marks
+        except ValueError as e:
+            print("Error:", e)
 
-    def getMarks(self):
+    def get_marks(self):
         return self.__marks
 
-    def setMarks(self, marks):
-        if marks < 0 or marks > 100:
-            raise Custom("Marks must be between 0 and 100")
+    def calculate_grade(self):
+        return grade.get_grade(self.__marks)
 
-        self.__marks = marks
-
-
-name = input("Enter name: ")
-rollno = int(input("Enter roll number: "))
-marks = int(input("Enter marks: "))
-
-s1 = Student(rollno, name)
-s1.display()
-
-try:
-    s1.setMarks(marks)
-except Custom as error:
-    print(error)
-    raise SystemExit
-
-print("Marks of student:", s1.getMarks())
-print("Grade of student:", grade.grade(s1.getMarks()))
+    def display_details(self):
+        print("\nstudent Details")
+        print("roll no:", self.roll_no)
+        print("name:", self.name)
+        print("date:", self.admission_date)
+        print("marks:", self.get_marks())
+        print("grade:", self.calculate_grade())
 
 
-def report():
-    print("\nGenerating student report")
-    time.sleep(4)
-    print("Student report")
-    print("Marks of student:", s1.getMarks())
-    print("Grade of student:", grade.grade(s1.getMarks()))
+def generate_report(student):
+    print("\nGenerating report")
+    time.sleep(2)
+    student.display_details()
+    print("Done")
 
 
-t = threading.Thread(target=report)
-t.start()
-t.join()
 
-print("\nProgram completed")
+s1 = Student(101, "Ram")
+
+s1.set_marks(120)
+
+
+s1.set_marks(85)
+
+report_thread = threading.Thread(target=generate_report, args=(s1,))
+report_thread.start()
+report_thread.join()
