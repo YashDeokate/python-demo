@@ -1,3 +1,14 @@
+# Easy (10 Marks) Q1. Create Student class with constructor (5). Roll No Name 
+# Q2.Create object and display details (5) Moderate (25 Marks) 
+# Q3. Implement Getter and Setter for Marks (5) 
+# Q4. Calculate Grade using methods (5) 
+# Q5. Create Department container class to store multiple students (5) 
+# Q6. Handle invalid marks using Exception Handling (5) 
+# Q7. Use datetime module to store admission date (5) Difficult (15 Marks)
+# Q8. Create grade.py module and import it (5)
+# Q9. Implement Student and MeritStudent inheritance and override grade calculation method (5) 
+# Q10. Create thread for report generation using sleep() and join() (5)
+
 # main.py
 
 import datetime

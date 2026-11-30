@@ -1,84 +1,103 @@
-# Create an Employee class with a constructor to store employee ID and name.
-# Create an employee object and display its details.
-# Add a getter and setter for the employee’s salary.
-# Create a method to calculate a bonus:- Salary of 80,000 or more: 20% bonus
-# - Salary of 50,000 or more: 10% bonus
-# - Otherwise: 5% bonus
-# Create a Department class that stores multiple employees.
-# Handle invalid salary values using exception handling. Salary must not be negative.
-# Use the datetime module to store each employee’s joining date.
-# Create a separate bonus.py module for bonus calculation and import it into the main program.
-# Create a Manager class that inherits from Employee and overrides the bonus calculation method. Managers receive an extra 5% bonus.
-# Create a thread to generate an employee report using sleep() and join().
-
 import datetime
 import threading
 import time
-class Employee:
-    def __init__(self, emp_id, name):
-        self.emp_id = emp_id
+import grade                                   # Q8 - importing custom module
+
+
+# Q1 - Student class with constructor
+class Student:
+    def __init__(self, roll_no, name):
+        self.roll_no = roll_no
         self.name = name
-        self.salary = 0
-        self.joining_date = datetime.date.today()
+        self.__marks = 0
+        self.admission_date = datetime.date.today()     # Q7 - datetime module
 
-    def display(self):
-        print("Employee ID:", self.emp_id)
-        print("Name:", self.name)
-        print("Joining Date:", self.joining_date)
-
-    def  getsalary(self):
-        return self.__salary
-    def setsalary(self,salary):
+    # Q3 - Setter with Q6 exception handling
+    def set_marks(self, marks):
         try:
-            if salary<=0:
-                raise ValueError("Salary must not be negative")
-            self.__salary = salary
-        except ValueError as error:
-            print(error)    
+            marks = float(marks)
+            if marks < 0 or marks > 100:
+                raise ValueError("Marks must be between 0 and 100!")
+            self.__marks = marks
+            return True
+        except ValueError as e:
+            print("Error:", e)
+            return False
 
-    def calculate_bonus(self):
-        if self.salary >= 80000:
-            return self.salary * 0.20
-        elif self.salary >= 50000:
-            return self.salary * 0.10
-        else:
-            return self.salary * 0.05
-name = input("Enter employee name: ")
-emp_id = int(input("Enter employee ID: "))
-salary = float(input("Enter employee salary: "))
-e1 = Employee(emp_id, name)
-e1.display()
-e1.calculate_bonus()
+    # Q3 - Getter
+    def get_marks(self):
+        return self.__marks
+
+    # Q4 - Grade calculation using method
+    def calculate_grade(self):
+        return grade.get_grade(self.get_marks())
+
+    # Q2 - Display details
+    def display_details(self):
+        marks = self.get_marks()
+        if marks == int(marks):
+            marks = int(marks)
+        print("\nStudent Details")
+        print("Roll No       :", self.roll_no)
+        print("Name          :", self.name)
+        print("Admission Date:", self.admission_date.strftime("%d-%m-%Y"))
+        print("Marks         :", marks)
+        print("Grade         :", self.calculate_grade())
 
 
+# Q9 - Inheritance and method overriding
+class MeritStudent(Student):
+    def calculate_grade(self):                  # overridden method
+        base_grade = super().calculate_grade()
+        if self.get_marks() >= 90:
+            return base_grade + " (Distinction)"
+        return base_grade
+
+
+# Q5 - Department container class
 class Department:
-    def __init__(self):
-        self.employees = []
+    def __init__(self, name):
+        self.name = name
+        self.students = []
 
-    def add_employee(self, employee):
-        self.employees.append(employee)
+    def add_student(self, student):
+        self.students.append(student)
 
-    def display_employees(self):
-        for employee in self.employees:
-            employee.display()
-            print("Salary:", employee.getsalary())
-            print("Bonus:", employee.calculate_bonus())
-            print()
-            
-class Manager(Employee):
-    def calculate_bonus(self):
-        base_bonus = super().calculate_bonus()
-        return base_bonus + (self.salary * 0.05)
-    
-    def report(self):
-        print("\nGenerating employee report")
-        time.sleep(2)
-        print("Employee report:")
-        self.display()
-        print("Salary:", self.getsalary())
-        print("Bonus:", self.calculate_bonus())
-        
-    t=threading.Thread(target=report)
-    t.start()
-    t.join() 
-        
+    def display_students(self):
+        print("\n===== Department:", self.name, "=====")
+        for student in self.students:
+            student.display_details()
+
+
+# Helper - keeps asking until valid marks are entered
+def read_marks(student):
+    while True:
+        value = input(f"Enter marks for {student.name} (0-100): ")
+        if student.set_marks(value):
+            break
+
+
+# Q10 - Thread for report generation
+def generate_report(department):
+    print("\nGenerating report...")
+    time.sleep(2)
+    department.display_students()
+    print("\nReport generation done.")
+
+
+# ---------------- Main Program ----------------
+department = Department("Computer Science")
+
+s1 = Student(101, "Ram")                       # Q2 - object creation
+read_marks(s1)
+department.add_student(s1)
+
+s2 = MeritStudent(102, "Sita")
+read_marks(s2)
+department.add_student(s2)
+
+report_thread = threading.Thread(target=generate_report, args=(department,))
+report_thread.start()
+print("Main thread waiting for report...")
+report_thread.join()                           # Q10 - join()
+print("Program finished.")

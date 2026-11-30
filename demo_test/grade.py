@@ -1,4 +1,4 @@
-def grade(marks):
+def get_grade(marks):
     if marks >= 90:
         return "A"
     elif marks >= 80:
@@ -9,4 +9,3 @@ def grade(marks):
         return "D"
     else:
         return "F"
-    
